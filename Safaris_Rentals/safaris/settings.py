@@ -48,7 +48,8 @@ INSTALLED_APPS = [
     'pricing',
     'reports',
     'vehicles',
-    'rest_framework'
+    'rest_framework',
+    'corsheaders',
 ]
 
 AUTH_USER_MODEL='accounts.CustomUser'
@@ -64,6 +65,7 @@ SIMPLE_JWT={
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -146,3 +148,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 MEDIA_URL="/media/"
 MEDIA_ROOT=BASE_DIR / "media"
+
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:5174",
+]
