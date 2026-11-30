@@ -1,0 +1,114 @@
+import React, { useEffect, useState } from 'react'
+import { Container, Row, Col, Card, Button, Spinner, Alert } from 'react-bootstrap'
+import { getVehicles } from '../services/vehicleService'
+
+function Vehicles() {
+
+    const [vehicles, setVehicles]=useState([])
+    const [loading, setLoading]=useState(true)
+    const [error, setError]=useState('')
+    const [searchTerm, setSearchTerm] = useState('')
+
+    const filteredVehicles=vehicles.filter(vehicle=>
+        vehicle.name.toLowerCase().includes(searchTerm.toLocaleLowerCase())
+    )
+
+    useEffect(()=>{
+        const fetchVehicles=async()=>{
+
+            try{
+                const response=await getVehicles()
+                setVehicles(response.data)
+            }
+
+            catch(error){
+                console.error("Error fetching vehicles : ",error)
+                setError('Unable to load vehicles. Please try again later.')
+            }
+
+            finally{
+                setLoading(false)
+            }
+        }
+
+        fetchVehicles()
+    },[])
+
+  return (
+    <div>
+      <Container className="py-5">
+            <h1 className="text-center mb-4">Our Vehicles</h1>
+
+            {loading && (
+                <div className="text-center">
+                    <Spinner animation="border" />
+                    <p>Loading vehicles...</p>
+                </div>
+            )}
+
+            {error && (
+                <Alert variant="danger">
+                    {error}
+                </Alert>
+            )}
+
+            {!loading && !error && vehicles.length === 0 && (
+                <p className="text-center">
+                    No vehicles available.
+                </p>
+            )}
+
+            {!loading && !error && vehicles.length > 0 && (
+                <Row className="g-4">
+                    {vehicles.map((vehicle) => {
+                        const vehicleImage =
+                            vehicle.images?.find(image => image.is_primary)?.image ||
+                            vehicle.images?.[0]?.image
+
+                        return (
+                            <Col key={vehicle.id} sm={12} md={6} lg={4} xl={3}>
+                                <Card className="vehicle-card h-100">
+
+                                    {vehicleImage ? (
+                                        <Card.Img
+                                            variant="top"
+                                            src={vehicleImage}
+                                            alt={vehicle.name}
+                                            className="vehicle-image"
+                                        />
+                                    ) : (
+                                        <div className="vehicle-image-placeholder">
+                                            🚙
+                                        </div>
+                                    )}
+
+                                    <Card.Body>
+                                        <Card.Title>
+                                            {vehicle.name}
+                                        </Card.Title>
+
+                                        <Card.Text>
+                                            {vehicle.seating_capacity} seats
+                                            <br />
+
+                                            <strong>Daily Rate: </strong>
+                                            ₹{Number(vehicle.daily_rate).toLocaleString("en-IN")}
+                                        </Card.Text>
+
+                                        <Button variant="primary">
+                                            View Details
+                                        </Button>
+                                    </Card.Body>
+
+                                </Card>
+                            </Col>
+                        )
+                    })}
+                </Row>
+            )}
+        </Container>
+    </div>
+  )
+}
+
+export default Vehicles

@@ -76,7 +76,7 @@ useEffect(()=>{
         )}
         {!loading && !error &&(
             <Row className='g-4'>
-                {vehicles.slice(0, 4).map((vehicle) => {
+                {vehicles.slice(0,4).map((vehicle) => {
                     const vehicleImage =
                         vehicle.images?.find(image => image.is_primary)?.image ||
                         vehicle.images?.[0]?.image
