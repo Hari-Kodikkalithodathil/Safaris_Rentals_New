@@ -39,6 +39,16 @@ function Vehicles() {
       <Container className="py-5">
             <h1 className="text-center mb-4">Our Vehicles</h1>
 
+            <div className="mb-4">
+                <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Search vehicles..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                />
+            </div>
+
             {loading && (
                 <div className="text-center">
                     <Spinner animation="border" />
@@ -58,9 +68,15 @@ function Vehicles() {
                 </p>
             )}
 
-            {!loading && !error && vehicles.length > 0 && (
+            {!loading && !error && vehicles.length > 0 && filteredVehicles.length === 0 && (
+                <p className="text-center">
+                    No vehicles match your search.
+                </p>
+            )}
+
+            {!loading && !error && filteredVehicles.length > 0 && (
                 <Row className="g-4">
-                    {vehicles.map((vehicle) => {
+                    {filteredVehicles.map((vehicle) => {
                         const vehicleImage =
                             vehicle.images?.find(image => image.is_primary)?.image ||
                             vehicle.images?.[0]?.image
