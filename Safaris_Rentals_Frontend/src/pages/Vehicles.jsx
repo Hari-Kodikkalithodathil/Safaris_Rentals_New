@@ -8,10 +8,32 @@ function Vehicles() {
     const [loading, setLoading]=useState(true)
     const [error, setError]=useState('')
     const [searchTerm, setSearchTerm] = useState('')
+    const [selectedCapacity, setSelectedCapacity] = useState('all')
+    const [sortOrder, setSortOrder] = useState('default')
 
-    const filteredVehicles=vehicles.filter(vehicle=>
-        vehicle.name.toLowerCase().includes(searchTerm.toLocaleLowerCase())
-    )
+    const filteredVehicles=vehicles.filter(vehicle=>{
+        const matchesSearch = vehicle.name
+            .toLowerCase()
+            .includes(searchTerm.toLowerCase())
+
+        const matchesCapacity =
+            selectedCapacity === 'all' ||
+            vehicle.seating_capacity === Number(selectedCapacity)
+
+        return matchesSearch && matchesCapacity
+    })
+
+    const sortedVehicles = [...filteredVehicles].sort((a, b) => {
+        if (sortOrder === 'low-to-high') {
+            return Number(a.daily_rate) - Number(b.daily_rate)
+        }
+
+        if (sortOrder === 'high-to-low') {
+            return Number(b.daily_rate) - Number(a.daily_rate)
+        }
+
+        return 0
+    })
 
     useEffect(()=>{
         const fetchVehicles=async()=>{
@@ -39,14 +61,38 @@ function Vehicles() {
       <Container className="py-5">
             <h1 className="text-center mb-4">Our Vehicles</h1>
 
-            <div className="mb-4">
+            <div className="mb-4 d-flex gap-3">
                 <input
                     type="text"
-                    className="form-control"
+                    className="form-control flex-grow-1"
                     placeholder="Search vehicles..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                 />
+
+                <select
+                    className="form-select"
+                    value={selectedCapacity}
+                    style={{ width: '220px', flexShrink: 0 }}
+                    onChange={(e) => setSelectedCapacity(e.target.value)}
+                >
+                    <option value="all">All Seating Capacities</option>
+                    <option value="4">4 Seats</option>
+                    <option value="5">5 Seats</option>
+                    <option value="7">7 Seats</option>
+                    <option value="8">8 Seats</option>
+                </select>
+
+                <select
+                    className="form-select"
+                    value={sortOrder}
+                    onChange={(e) => setSortOrder(e.target.value)}
+                    style={{ width: '220px', flexShrink: 0 }}
+                >
+                    <option value="default">Default Order</option>
+                    <option value="low-to-high">Price: Low to High</option>
+                    <option value="high-to-low">Price: High to Low</option>
+                </select>
             </div>
 
             {loading && (
@@ -70,13 +116,13 @@ function Vehicles() {
 
             {!loading && !error && vehicles.length > 0 && filteredVehicles.length === 0 && (
                 <p className="text-center">
-                    No vehicles match your search.
+                    No vehicles match your search or selected filters.
                 </p>
             )}
 
             {!loading && !error && filteredVehicles.length > 0 && (
                 <Row className="g-4">
-                    {filteredVehicles.map((vehicle) => {
+                    {sortedVehicles.map((vehicle) => {
                         const vehicleImage =
                             vehicle.images?.find(image => image.is_primary)?.image ||
                             vehicle.images?.[0]?.image
