@@ -4,6 +4,8 @@ import './App.css'
 import Home from './pages/Home'
 import Footer from './components/Footer'
 import Vehicles from './pages/Vehicles'
+import VehicleDetails from './pages/VehicleDetails'
+import BookingCreate from './pages/BookingCreate'
 
 function App() {
 
@@ -14,6 +16,8 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />}></Route>
         <Route path='vehicles' element={<Vehicles />}></Route>
+        <Route path="/vehicles/:id" element={<VehicleDetails />}/>
+        <Route path="/bookings/create/:vehicleId" element={<BookingCreate />} />      
       </Routes>
 
       <Footer />

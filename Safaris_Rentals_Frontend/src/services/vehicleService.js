@@ -5,5 +5,5 @@ export const getVehicles = (params={}) => {
 }
 
 export const getVehicleDetails=(id)=>{
-    return api.get('/vehicles/${id}')
+    return api.get(`/vehicles/${id}`)
 }

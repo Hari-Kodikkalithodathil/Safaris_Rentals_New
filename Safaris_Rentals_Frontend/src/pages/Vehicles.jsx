@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Container, Row, Col, Card, Button, Spinner, Alert } from 'react-bootstrap'
 import { getVehicles } from '../services/vehicleService'
+import { useNavigate } from 'react-router-dom'
 
 function Vehicles() {
 
@@ -10,6 +11,7 @@ function Vehicles() {
     const [searchTerm, setSearchTerm] = useState('')
     const [selectedCapacity, setSelectedCapacity] = useState('all')
     const [sortOrder, setSortOrder] = useState('default')
+    const navigate = useNavigate()
 
     const filteredVehicles=vehicles.filter(vehicle=>{
         const matchesSearch = vehicle.name
@@ -157,7 +159,8 @@ function Vehicles() {
                                             ₹{Number(vehicle.daily_rate).toLocaleString("en-IN")}
                                         </Card.Text>
 
-                                        <Button variant="primary">
+                                        <Button variant="primary" 
+                                        onClick={() => navigate(`/vehicles/${vehicle.id}`)}>
                                             View Details
                                         </Button>
                                     </Card.Body>
