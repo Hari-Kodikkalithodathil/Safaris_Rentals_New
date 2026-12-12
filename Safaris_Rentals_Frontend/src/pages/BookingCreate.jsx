@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { getVehicleDetails } from '../services/vehicleService'
 import { Alert, Button } from 'react-bootstrap'
+import { checkVehicleAvailability } from '../services/vehicleService'
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous"></link>
 
 function BookingCreate() {
@@ -17,6 +18,8 @@ function BookingCreate() {
     const [rentalDays, setRentalDays] = useState(0)
     const [totalPrice, setTotalPrice] = useState(0)
     const [dateSuccess, setDateSuccess] = useState('')
+    const [availability, setAvailability] = useState(null)
+    const [availabilityLoading, setAvailabilityLoading] = useState(false)
 
     useEffect(()=>{
 
@@ -107,6 +110,41 @@ function BookingCreate() {
         setTotalPrice(price)
     }
 
+    const handleCheckAvailability = async () => {
+
+    const isValid = validateDates()
+
+    if (!isValid) {
+        setAvailability(null)
+        return
+    }
+
+    try {
+        setAvailabilityLoading(true)
+        setAvailability(null)
+
+        const response = await checkVehicleAvailability(
+            vehicleId,
+            pickupDate,
+            returnDate
+        )
+
+        setAvailability(response.data)
+    }
+    catch (error) {
+        console.error('Availability check failed:', error)
+
+        setAvailability({
+            available: false,
+            message: error.response?.data?.message ||
+                'Unable to check vehicle availability.'
+        })
+    }
+    finally {
+        setAvailabilityLoading(false)
+    }
+}
+
     
     
   return (
@@ -179,10 +217,21 @@ function BookingCreate() {
 
             <Button
                 variant="success"
+                className='me-3'
                 onClick={calculatePrice}
             >
                 Calculate Price
             </Button>
+
+            <Button
+            variant="primary"
+            onClick={handleCheckAvailability}
+            disabled={availabilityLoading}
+        >
+            {availabilityLoading
+                ? 'Checking Availability...'
+                : 'Check Availability'}
+        </Button>
 
         </div>
 
@@ -217,6 +266,15 @@ function BookingCreate() {
                 </h4>
                 </div>
             )}
+
+        {availability && (
+            <Alert
+                variant={availability.available ? 'success' : 'danger'}
+                className="mt-3"
+            >
+                {availability.message}
+            </Alert>
+        )}
 
 
 

@@ -7,3 +7,12 @@ export const getVehicles = (params={}) => {
 export const getVehicleDetails=(id)=>{
     return api.get(`/vehicles/${id}`)
 }
+
+export const checkVehicleAvailability = (id, pickupDate, returnDate) => {
+    return api.get(`/vehicles/${id}/availability/`, {
+        params: {
+            pickup_date: pickupDate,
+            return_date: returnDate
+        }
+    })
+}

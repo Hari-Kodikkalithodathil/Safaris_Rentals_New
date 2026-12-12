@@ -53,8 +53,8 @@ def vehicle_not_blocked(vehicle, pickup_datetime, return_datetime):
 
     blocked_periods=BlockedDate.objects.filter(
         vehicle=vehicle,
-        start_date__lt=return_datetime.date(),
-        end_date__gt=pickup_datetime.date()
+        start_date__lt=return_datetime,
+        end_date__gt=pickup_datetime
     )
 
     if blocked_periods.exists():
