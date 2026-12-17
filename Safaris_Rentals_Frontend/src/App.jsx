@@ -6,6 +6,7 @@ import Footer from './components/Footer'
 import Vehicles from './pages/Vehicles'
 import VehicleDetails from './pages/VehicleDetails'
 import BookingCreate from './pages/BookingCreate'
+import Login from './auth/Login'
 
 function App() {
 
@@ -17,7 +18,8 @@ function App() {
         <Route path="/" element={<Home />}></Route>
         <Route path='vehicles' element={<Vehicles />}></Route>
         <Route path="/vehicles/:id" element={<VehicleDetails />}/>
-        <Route path="/bookings/create/:vehicleId" element={<BookingCreate />} />      
+        <Route path="/bookings/create/:vehicleId" element={<BookingCreate />} />
+        <Route path="/login" element={<Login />} />      
       </Routes>
 
       <Footer />
